@@ -90,7 +90,20 @@ const AdminSchedule = () => {
 
   // Open modal handler with safe JSON parsing
   const handleOpenEdit = (item: any) => {
-    const isBR = item?.event_type === 'battle_royale' || item?.type === 'battle_royale' || Boolean(item?.stages);
+    const hasStages = (() => {
+      if (!item?.stages) return false;
+      if (Array.isArray(item.stages)) return item.stages.length > 0;
+      if (typeof item.stages === 'string') {
+        try {
+          const p = JSON.parse(item.stages);
+          return Array.isArray(p) && p.length > 0;
+        } catch {
+          return false;
+        }
+      }
+      return false;
+    })();
+    const isBR = item?.event_type === 'battle_royale' || item?.type === 'battle_royale' || hasStages;
     const detectedTz = getDetectedBrowserTimezone();
     const eventTz = item?.timezone || detectedTz;
     const defaultTime = item?.time || (item?.start_date && item?.start_date.includes(' ') ? item?.start_date.split(' ')[1] : '18:00');
@@ -721,7 +734,7 @@ const AdminSchedule = () => {
                 <td className="p-8">
                   <div className="flex items-center gap-2 mb-2 flex-wrap">
                     <span className="bg-[#FFC400] text-black px-2 py-0.5 font-syncopate text-[6px] font-black tracking-widest uppercase skew-x-[-10deg]">{item.game}</span>
-                    {item.event_type === 'battle_royale' || item.type === 'battle_royale' || item.stages ? (
+                    {item.event_type === 'battle_royale' || item.type === 'battle_royale' || (item.stages && item.stages !== '[]' && (!Array.isArray(item.stages) || item.stages.length > 0)) ? (
                       <span className="bg-[#FFC400]/15 text-[#FFC400] border border-[#FFC400]/40 px-2 py-0.5 font-syncopate text-[6px] font-black tracking-widest uppercase flex items-center gap-1">
                         <Crosshair size={9} /> BATTLE ROYALE
                       </span>

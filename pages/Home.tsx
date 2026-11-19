@@ -253,26 +253,41 @@ const Hero = ({ events = [] }: { events?: any[] }) => {
           parsedMatches = ev.matches;
         }
 
-        // If no 1v1 matches but event has Battle Royale stages with rounds
+        // If no 1v1 matches but event has Battle Royale stages
         if (parsedMatches.length === 0 && ev.stages) {
           try {
             const parsedStages = typeof ev.stages === 'string' ? JSON.parse(ev.stages) : ev.stages;
             if (Array.isArray(parsedStages)) {
-              parsedStages.forEach((st: any) => {
-                if (Array.isArray(st.rounds)) {
-                  st.rounds.forEach((rnd: any) => {
-                    parsedMatches.push({
-                      title: `${st.name || 'Stage'} - ${rnd.name || 'Round'}`,
-                      teams: `${st.name || 'Stage'} - ${rnd.name || 'Round'}`,
-                      date: rnd.date || ev.start_date,
-                      time: rnd.time || ev.time,
-                      timezone: rnd.timezone || ev.timezone,
-                      status: rnd.status || 'upcoming',
-                      stream_url: rnd.stream_link,
-                      link: rnd.stream_link
-                    });
-                  });
-                }
+              parsedStages.forEach((st: any, sIdx: number) => {
+                if (!st) return;
+                const firstRound = Array.isArray(st.rounds) && st.rounds.length > 0 ? st.rounds[0] : null;
+                const gkStanding = Array.isArray(st.standings)
+                  ? st.standings.find((row: any) => row?.is_geekay || String(row?.participant || '').toLowerCase().includes('geekay'))
+                  : null;
+                const stageLink = st.link || st.stream_link || firstRound?.stream_link || eventLink;
+                const stageDate = st.date || firstRound?.date || ev.start_date;
+                const stageTime = st.time || firstRound?.time || ev.time || '18:00';
+                const stageTz = st.timezone || firstRound?.timezone || ev.timezone;
+                const geekayPlace = st.geekay_place !== undefined && st.geekay_place !== ''
+                  ? String(st.geekay_place)
+                  : (gkStanding?.placement !== undefined ? String(gkStanding.placement) : '');
+                const geekayPoints = st.geekay_points !== undefined && st.geekay_points !== ''
+                  ? String(st.geekay_points)
+                  : (gkStanding?.points !== undefined ? String(gkStanding.points) : '');
+
+                parsedMatches.push({
+                  isBRStage: true,
+                  title: st.name || `Stage ${sIdx + 1}`,
+                  teams: st.name || `Stage ${sIdx + 1}`,
+                  date: stageDate,
+                  time: stageTime,
+                  timezone: stageTz,
+                  status: st.status || 'upcoming',
+                  stream_url: stageLink,
+                  link: stageLink,
+                  geekay_place: geekayPlace,
+                  geekay_points: geekayPoints
+                });
               });
             }
           } catch {}
@@ -287,6 +302,7 @@ const Hero = ({ events = [] }: { events?: any[] }) => {
             const dynStatus = getMatchDynamicStatus(m, ev.start_date);
             const dt = formatMatchLocalDateTime(mDate, mTime, m.timezone || ev.timezone);
             const broadcastInfo = detectBroadcastPlatform(m.broadcast || eventBroadcast, m.stream_url || m.link || eventLink);
+            const displayLabel = m.isBRStage ? String(m.title || ev.title).toUpperCase() : cleanOpponentName(m.teams || ev.title);
 
             if (dynStatus === 'live' || dynStatus === 'upcoming') {
               if (dynStatus === 'live') liveFound = true;
@@ -296,7 +312,7 @@ const Hero = ({ events = [] }: { events?: any[] }) => {
                 eventTitle,
                 eventColor,
                 game: String(ev.game || 'ESPORTS').toUpperCase(),
-                opp: cleanOpponentName(m.teams || ev.title),
+                opp: displayLabel,
                 rawDate: mDate,
                 rawTime: mTime,
                 localDate: dt.formattedDate,
@@ -308,20 +324,37 @@ const Hero = ({ events = [] }: { events?: any[] }) => {
                 sortKey: mDate || '9999-99-99'
               });
             } else {
-              const res = getMatchResult(m);
-              pastList.push({
-                eventId,
-                eventSlug,
-                eventTitle,
-                eventColor,
-                game: String(ev.game || 'ESPORTS').toUpperCase(),
-                opp: cleanOpponentName(m.teams || ev.title),
-                res: res.resText,
-                score: res.score,
-                date: dt.formattedDate || mDate,
-                timestamp: dt.timestamp,
-                sortKey: mDate || '0000-00-00'
-              });
+              if (m.isBRStage) {
+                pastList.push({
+                  eventId,
+                  eventSlug,
+                  eventTitle,
+                  eventColor,
+                  game: String(ev.game || 'ESPORTS').toUpperCase(),
+                  opp: displayLabel,
+                  res: m.geekay_place ? String(m.geekay_place).toUpperCase() : 'COMPLETED',
+                  score: m.geekay_points ? `${m.geekay_points} PTS` : '',
+                  isBRResult: true,
+                  date: dt.formattedDate || mDate,
+                  timestamp: dt.timestamp,
+                  sortKey: mDate || '0000-00-00'
+                });
+              } else {
+                const res = getMatchResult(m);
+                pastList.push({
+                  eventId,
+                  eventSlug,
+                  eventTitle,
+                  eventColor,
+                  game: String(ev.game || 'ESPORTS').toUpperCase(),
+                  opp: displayLabel,
+                  res: res.resText,
+                  score: res.score,
+                  date: dt.formattedDate || mDate,
+                  timestamp: dt.timestamp,
+                  sortKey: mDate || '0000-00-00'
+                });
+              }
             }
           });
         } else {
@@ -625,8 +658,16 @@ const Hero = ({ events = [] }: { events?: any[] }) => {
                             </div>
                           </div>
                           <div className="text-right flex items-center gap-2">
-                            <div className="text-white font-syncopate text-[10px] font-black">{result.score}</div>
-                            <div className={`font-syncopate text-[8px] font-black px-1.5 py-0.5 ${result.res === 'WIN' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+                            {result.score && (
+                              <div className="text-white font-syncopate text-[10px] font-black">{result.score}</div>
+                            )}
+                            <div className={`font-syncopate text-[8px] font-black px-1.5 py-0.5 ${
+                              result.isBRResult
+                                ? 'bg-[#FFC400]/20 text-[#FFC400] border border-[#FFC400]/40'
+                                : result.res === 'WIN'
+                                  ? 'bg-green-500/20 text-green-400'
+                                  : 'bg-red-500/20 text-red-400'
+                            }`}>
                               {result.res}
                             </div>
                           </div>
@@ -1408,21 +1449,21 @@ const LiveOperationsHighlight = ({ events = [] }: { events?: any[] }) => {
           try {
             const parsedStages = typeof ev.stages === 'string' ? JSON.parse(ev.stages) : ev.stages;
             if (Array.isArray(parsedStages)) {
-              parsedStages.forEach((st: any) => {
-                if (Array.isArray(st.rounds)) {
-                  st.rounds.forEach((rnd: any) => {
-                    parsedMatches.push({
-                      title: `${st.name || 'Stage'} - ${rnd.name || 'Round'}`,
-                      teams: `${st.name || 'Stage'} - ${rnd.name || 'Round'}`,
-                      date: rnd.date || ev.start_date,
-                      time: rnd.time || ev.time,
-                      timezone: rnd.timezone || ev.timezone,
-                      status: rnd.status || 'upcoming',
-                      stream_url: rnd.stream_link,
-                      link: rnd.stream_link
-                    });
-                  });
-                }
+              parsedStages.forEach((st: any, sIdx: number) => {
+                if (!st) return;
+                const firstRound = Array.isArray(st.rounds) && st.rounds.length > 0 ? st.rounds[0] : null;
+                const stageLink = st.link || st.stream_link || firstRound?.stream_link || '';
+                parsedMatches.push({
+                  isBRStage: true,
+                  title: st.name || `Stage ${sIdx + 1}`,
+                  teams: st.name || `Stage ${sIdx + 1}`,
+                  date: st.date || firstRound?.date || ev.start_date,
+                  time: st.time || firstRound?.time || ev.time || '18:00',
+                  timezone: st.timezone || firstRound?.timezone || ev.timezone,
+                  status: st.status || 'upcoming',
+                  stream_url: stageLink,
+                  link: stageLink
+                });
               });
             }
           } catch {}
@@ -1442,7 +1483,7 @@ const LiveOperationsHighlight = ({ events = [] }: { events?: any[] }) => {
                 game: String(ev.game || 'ESPORTS').toUpperCase(),
                 title: ev.title,
                 eventSlug: evSlug,
-                opponent: cleanOpponentName(m.teams || ev.organizer || 'GLOBAL CONTENDERS'),
+                opponent: m.isBRStage ? String(m.title || 'TOURNAMENT STAGE').toUpperCase() : cleanOpponentName(m.teams || ev.organizer || 'GLOBAL CONTENDERS'),
                 date: dt.formattedDate || mDate || 'TBD',
                 time: dt.formattedTime || mTime,
                 link: mLink,

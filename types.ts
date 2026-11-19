@@ -151,8 +151,15 @@ export interface BRStage {
   name: string; // e.g. "Group Stage – Day 1", "Upper Bracket Semifinal", "Grand Finals"
   status?: 'upcoming' | 'live' | 'completed';
   order?: number;
+  date?: string; // Day / Date (YYYY-MM-DD)
+  time?: string; // Starting time (HH:mm)
+  timezone?: string; // Admin entry timezone
+  link?: string; // Broadcast / Tournament link
+  stream_link?: string; // Alias for link
+  geekay_place?: string; // Geekay's placement when completed (e.g. "1st", "3rd", "Top 8")
+  geekay_points?: number | string; // Geekay's points when completed
+  // Legacy optional fields kept for backward compatibility
   prize_money?: string;
-  date?: string;
   standings?: BRPlacement[];
   rounds?: BRRound[];
 }

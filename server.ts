@@ -562,6 +562,7 @@ addColumnSafely('events', 'location', 'TEXT');
 addColumnSafely('events', 'broadcast_platforms', 'TEXT');
 addColumnSafely('events', 'event_type', 'TEXT DEFAULT "regular"');
 addColumnSafely('events', 'stages', 'TEXT');
+addColumnSafely('events', 'timezone', 'TEXT');
 
 addColumnSafely('jobs', 'email', 'TEXT');
 addColumnSafely('jobs', 'application_email', 'TEXT');

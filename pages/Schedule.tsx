@@ -348,34 +348,51 @@ const CalendarInterface = () => {
         });
       });
 
-      // 2b. Add Battle Royale rounds belonging to this event if it is a BR event
+      // 2b. Add Battle Royale stages belonging to this event if it is a BR event
       const rawStages = Array.isArray((event as any).stages) ? (event as any).stages : [];
       rawStages.forEach((stage: any, sIdx: number) => {
-        const rounds = Array.isArray(stage.rounds) ? stage.rounds : [];
-        rounds.forEach((rnd: any, rIdx: number) => {
-          if (!rnd) return;
-          matchCount++;
-          const converted = formatMatchDateTimeForVisitor(rnd.date || eventDate, rnd.time || event.time, rnd.timezone || (event as any).timezone);
-          const matchDateStr = parseStandardDate(converted.rawDate) || eventDate;
-          const matchTime = converted.formattedTime;
-          const rndStatus: 'LIVE' | 'UPCOMING' | 'FINISHED' = 
-            rnd.status === 'live' ? 'LIVE' : (rnd.status === 'completed' ? 'FINISHED' : 'UPCOMING');
+        if (!stage) return;
+        matchCount++;
+        const firstRound = Array.isArray(stage.rounds) && stage.rounds.length > 0 ? stage.rounds[0] : null;
+        const gkStanding = Array.isArray(stage.standings)
+          ? stage.standings.find((row: any) => row?.is_geekay || String(row?.participant || '').toLowerCase().includes('geekay'))
+          : null;
 
-          items.push({
-            id: `br-match-${event.id}-${sIdx}-${rIdx}`,
-            type: 'MATCH',
-            dateStr: matchDateStr,
-            timeStr: matchTime,
-            title: `${stage.name || 'Stage'} - ${rnd.name || `Round ${rIdx + 1}`}`,
-            game: event.game,
-            status: rndStatus,
-            score: rnd.map ? `🗺️ ${rnd.map}` : '',
-            link: rnd.stream_link || (event as any).link || '',
-            eventColor: color,
-            parentEvent: parentInfo,
-            rawMatch: rnd,
-            rawEvent: event
-          });
+        const stageDate = stage.date || firstRound?.date || eventDate;
+        const stageTime = stage.time || firstRound?.time || event.time || '';
+        const stageTz = stage.timezone || firstRound?.timezone || (event as any).timezone;
+        const converted = formatMatchDateTimeForVisitor(stageDate, stageTime || '18:00', stageTz);
+        const matchDateStr = parseStandardDate(converted.rawDate) || eventDate;
+        const matchTime = stageTime ? converted.formattedTime : '';
+        const stLower = String(stage.status || 'upcoming').toLowerCase();
+        const stStatus: 'LIVE' | 'UPCOMING' | 'FINISHED' =
+          stLower === 'live' ? 'LIVE' : (stLower === 'completed' || stLower === 'finished' ? 'FINISHED' : 'UPCOMING');
+
+        const geekayPlace = stage.geekay_place !== undefined && stage.geekay_place !== ''
+          ? String(stage.geekay_place)
+          : (gkStanding?.placement !== undefined ? String(gkStanding.placement) : '');
+        const geekayPoints = stage.geekay_points !== undefined && stage.geekay_points !== ''
+          ? String(stage.geekay_points)
+          : (gkStanding?.points !== undefined ? String(gkStanding.points) : '');
+
+        const completedSummary = stStatus === 'FINISHED'
+          ? [geekayPlace, geekayPoints ? `${geekayPoints} PTS` : ''].filter(Boolean).join(' • ')
+          : '';
+
+        items.push({
+          id: `br-stage-${event.id}-${sIdx}`,
+          type: 'MATCH',
+          dateStr: matchDateStr,
+          timeStr: matchTime,
+          title: stage.name || `Stage ${sIdx + 1}`,
+          game: event.game,
+          status: stStatus,
+          score: completedSummary,
+          link: stage.link || stage.stream_link || firstRound?.stream_link || (event as any).link || '',
+          eventColor: color,
+          parentEvent: parentInfo,
+          rawMatch: { ...stage, isBRStage: true, geekay_place: geekayPlace, geekay_points: geekayPoints },
+          rawEvent: event
         });
       });
 
@@ -1003,7 +1020,7 @@ const CalendarInterface = () => {
                                   style={{ color: color.hex, backgroundColor: color.badgeBg }}
                                 >
                                   <Swords size={9} />
-                                  <span>MATCH</span>
+                                  <span>{item.rawMatch?.isBRStage ? 'STAGE' : 'MATCH'}</span>
                                 </span>
                               )}
 
@@ -1186,7 +1203,11 @@ const CalendarInterface = () => {
                         <span className="w-1.5 h-1.5 rounded-full bg-red-500" /> LIVE NOW
                       </span>
                     ) : selectedMatch.score ? (
-                      <span className="text-[#FFC400] font-mono font-bold">SCORE: {selectedMatch.score}</span>
+                      <span className="text-[#FFC400] font-mono font-bold">
+                        {selectedMatch.rawMatch?.isBRStage ? `GEEKAY: ${selectedMatch.score}` : `SCORE: ${selectedMatch.score}`}
+                      </span>
+                    ) : selectedMatch.status === 'FINISHED' ? (
+                      <span className="text-slate-400">COMPLETED</span>
                     ) : (
                       <span className="text-emerald-400">UPCOMING</span>
                     )}
