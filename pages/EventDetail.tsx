@@ -127,7 +127,7 @@ const EventDetail = () => {
         banner: e.banner || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=1200&h=600',
         overview_title: e.overview_title || 'TACTICAL INTELLIGENCE',
         prize_pool: e.prize_pool || e.prizePool || '$100,000',
-        total_teams: e.total_teams || '16',
+        total_teams: e.total_teams !== undefined && e.total_teams !== null ? String(e.total_teams).trim() : '',
         broadcast: e.broadcast || 'TWITCH / YOUTUBE',
         purpose: e.purpose || 'CHAMPIONSHIP VICTORY',
         format: e.format || 'DOUBLE ELIMINATION BRACKET (BO5/BO7)',
@@ -352,14 +352,16 @@ const EventDetail = () => {
                 <span className="text-slate-500 font-syncopate text-[8px] tracking-widest uppercase">PRIZE POOL</span>
                 <span className="font-syncopate text-xl sm:text-2xl md:text-3xl font-black text-[#FFC400] mt-3 sm:mt-4 break-words">{matchedEvent.prize_pool || matchedEvent.prizePool || '$100,000'}</span>
               </div>
-              <div className="bg-[#040E1E] border border-slate-900 p-4 sm:p-6 flex flex-col justify-between">
-                <span className="text-slate-500 font-syncopate text-[8px] tracking-widest uppercase">TOTAL TEAMS</span>
-                <div className="mt-3 sm:mt-4">
-                  <span className="font-syncopate text-2xl sm:text-3xl font-black text-white block leading-none">{matchedEvent.total_teams || (teams.length ? String(teams.length) : '16')}</span>
-                  <span className="font-syncopate text-[8px] sm:text-[9px] text-slate-400 font-bold tracking-wider block mt-1">CONTENDERS</span>
+              {(matchedEvent.total_teams || teams.length > 0) && (
+                <div className="bg-[#040E1E] border border-slate-900 p-4 sm:p-6 flex flex-col justify-between">
+                  <span className="text-slate-500 font-syncopate text-[8px] tracking-widest uppercase">TOTAL TEAMS</span>
+                  <div className="mt-3 sm:mt-4">
+                    <span className="font-syncopate text-2xl sm:text-3xl font-black text-white block leading-none">{matchedEvent.total_teams || String(teams.length)}</span>
+                    <span className="font-syncopate text-[8px] sm:text-[9px] text-slate-400 font-bold tracking-wider block mt-1">CONTENDERS</span>
+                  </div>
                 </div>
-              </div>
-              <div className="bg-[#040E1E] border border-slate-900 p-4 sm:p-6 flex flex-col justify-between">
+              )}
+              <div className={`${(matchedEvent.total_teams || teams.length > 0) ? '' : 'col-span-2 '}bg-[#040E1E] border border-slate-900 p-4 sm:p-6 flex flex-col justify-between`}>
                 <span className="text-slate-500 font-syncopate text-[8px] tracking-widest uppercase">REGION</span>
                 <span className="font-syncopate text-base sm:text-xl md:text-2xl font-black text-white mt-3 sm:mt-4">{matchedEvent.region || 'EMEA'}</span>
               </div>

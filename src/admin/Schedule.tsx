@@ -1597,6 +1597,7 @@ const AdminSchedule = () => {
                       banner: '', 
                       organizer: 'EPIC GAMES', 
                       prize_pool: '$500,000', 
+                      total_teams: '',
                       published: 1,
                       stages: []
                     });

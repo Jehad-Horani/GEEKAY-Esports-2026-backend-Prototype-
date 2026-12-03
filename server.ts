@@ -2303,7 +2303,7 @@ app.get('/api/auth/me', async (req: any, res: any) => {
           if (rawPayload.location && !rawPayload.venue) rawPayload.venue = rawPayload.location;
           if (!rawPayload.overview_title) rawPayload.overview_title = 'TACTICAL INTELLIGENCE';
           if (!rawPayload.prize_pool) rawPayload.prize_pool = '$100,000';
-          if (!rawPayload.total_teams) rawPayload.total_teams = '16';
+          if (rawPayload.total_teams === undefined && rawPayload.event_type !== 'battle_royale') rawPayload.total_teams = '16';
           if (!rawPayload.broadcast) rawPayload.broadcast = 'TWITCH / YOUTUBE';
           if (!rawPayload.purpose) rawPayload.purpose = 'CHAMPIONSHIP VICTORY';
           if (!rawPayload.format) rawPayload.format = 'DOUBLE ELIMINATION BRACKET (BO5/BO7)';
@@ -2429,7 +2429,7 @@ app.get('/api/auth/me', async (req: any, res: any) => {
           if (rawPayload.location && !rawPayload.venue) rawPayload.venue = rawPayload.location;
           if (!rawPayload.overview_title) rawPayload.overview_title = 'TACTICAL INTELLIGENCE';
           if (!rawPayload.prize_pool) rawPayload.prize_pool = '$100,000';
-          if (!rawPayload.total_teams) rawPayload.total_teams = '16';
+          if (rawPayload.total_teams === undefined && rawPayload.event_type !== 'battle_royale') rawPayload.total_teams = '16';
           if (!rawPayload.broadcast) rawPayload.broadcast = 'TWITCH / YOUTUBE';
           if (!rawPayload.purpose) rawPayload.purpose = 'CHAMPIONSHIP VICTORY';
           if (!rawPayload.format) rawPayload.format = 'DOUBLE ELIMINATION BRACKET (BO5/BO7)';

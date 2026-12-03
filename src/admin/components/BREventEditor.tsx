@@ -100,6 +100,7 @@ export const BREventEditor: React.FC<BREventEditorProps> = ({
     organizer: initialData?.organizer || '',
     status: initialData?.status || 'upcoming',
     prize_pool: initialData?.prize_pool || '$500,000',
+    total_teams: initialData?.total_teams !== undefined && initialData?.total_teams !== null ? String(initialData.total_teams) : '',
     description: initialData?.description || '',
     published: initialData?.published !== undefined ? Number(initialData.published) : 1,
     featured: Number(initialData?.featured) === 1 ? 1 : 0,
@@ -434,7 +435,7 @@ export const BREventEditor: React.FC<BREventEditorProps> = ({
               </div>
 
               {/* Region */}
-              <div className="space-y-1.5 lg:col-span-4">
+              <div className="space-y-1.5 lg:col-span-3">
                 <label className="font-syncopate text-[8px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-1.5">
                   <Globe size={11} className="text-[#FFC400]" />
                   <span>Region</span>
@@ -443,13 +444,13 @@ export const BREventEditor: React.FC<BREventEditorProps> = ({
                   type="text" 
                   value={formData.region} 
                   onChange={e => setFormData({ ...formData, region: e.target.value })}
-                  placeholder="e.g. EMEA, MENA, RIYADH, GLOBAL" 
+                  placeholder="e.g. EMEA, MENA, GLOBAL" 
                   className="w-full bg-[#040E1E] border border-slate-800 p-3 text-white font-syncopate text-xs focus:outline-none focus:border-[#FFC400]"
                 />
               </div>
 
               {/* Organizer */}
-              <div className="space-y-1.5 lg:col-span-4">
+              <div className="space-y-1.5 lg:col-span-3">
                 <label className="font-syncopate text-[8px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-1.5">
                   <Users size={11} className="text-[#FFC400]" />
                   <span>Organizer</span>
@@ -458,13 +459,13 @@ export const BREventEditor: React.FC<BREventEditorProps> = ({
                   type="text" 
                   value={formData.organizer} 
                   onChange={e => setFormData({ ...formData, organizer: e.target.value })}
-                  placeholder="e.g. KRAFTON / ESL / EPIC GAMES" 
+                  placeholder="e.g. KRAFTON / ESL" 
                   className="w-full bg-[#040E1E] border border-slate-800 p-3 text-white font-syncopate text-xs focus:outline-none focus:border-[#FFC400]"
                 />
               </div>
 
               {/* Total Prize Pool */}
-              <div className="space-y-1.5 lg:col-span-4">
+              <div className="space-y-1.5 lg:col-span-3">
                 <label className="font-syncopate text-[8px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-1.5">
                   <Coins size={11} className="text-[#FFC400]" />
                   <span>Total Prize Pool</span>
@@ -474,6 +475,21 @@ export const BREventEditor: React.FC<BREventEditorProps> = ({
                   value={formData.prize_pool} 
                   onChange={e => setFormData({ ...formData, prize_pool: e.target.value })}
                   placeholder="e.g. $1,000,000" 
+                  className="w-full bg-[#040E1E] border border-slate-800 p-3 text-white font-syncopate text-xs focus:outline-none focus:border-[#FFC400]"
+                />
+              </div>
+
+              {/* Total Teams / Contenders */}
+              <div className="space-y-1.5 lg:col-span-3">
+                <label className="font-syncopate text-[8px] text-[#FFC400] font-black uppercase tracking-widest flex items-center gap-1.5">
+                  <Users size={11} className="text-[#FFC400]" />
+                  <span>Total Teams</span>
+                </label>
+                <input 
+                  type="text" 
+                  value={formData.total_teams} 
+                  onChange={e => setFormData({ ...formData, total_teams: e.target.value })}
+                  placeholder="e.g. 20, 32, 64, 100" 
                   className="w-full bg-[#040E1E] border border-slate-800 p-3 text-white font-syncopate text-xs focus:outline-none focus:border-[#FFC400]"
                 />
               </div>
